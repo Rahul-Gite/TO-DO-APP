@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do App</title>
+
+  <!-- jQuery CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/fonts/tabler-icons.min.css" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f4f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem;
+      color: #1a1a1a;
+    }
+
+    /* ── App container ── */
+    #app {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* ── Header ── */
+    #header {
+      margin-bottom: 1.75rem;
+    }
+
+    #header h1 {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: #1a1a1a;
+    }
+
+    #date-label {
+      font-size: 14px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* ── Input row ── */
+    #input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    #task-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #task-input:focus {
+      border-color: #1D9E75;
+      box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.12);
+    }
+
+    #task-input::placeholder {
+      color: #bbb;
+    }
+
+    #add-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      background: #1D9E75;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    #add-btn:hover  { background: #178f69; }
+    #add-btn:active { transform: scale(0.97); }
+
+    /* ── Filters ── */
+    #filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1.1rem;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+
+    .filter-btn:hover {
+      background: #ececec;
+      color: #1a1a1a;
+    }
+
+    .filter-btn.active {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    /* ── Task list ── */
+    #task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ── Task item ── */
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      transition: opacity 0.2s, box-shadow 0.15s;
+    }
+
+    .task-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .task-item.done {
+      opacity: 0.5;
+    }
+
+    /* ── Checkbox ── */
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #ccc;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .task-item.done .task-checkbox {
+      background: #1D9E75;
+      border-color: #1D9E75;
+    }
+
+    .task-checkbox i {
+      font-size: 11px;
+      color: #fff;
+    }
+
+    /* ── Task label ── */
+    .task-label {
+      flex: 1;
+      font-size: 15px;
+      color: #1a1a1a;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-label {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    /* ── Delete button ── */
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.12s;
+    }
+
+    .task-item:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .delete-btn:hover {
+      color: #e24b4a;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 0;
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    /* ── Footer ── */
+    #footer {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    #clear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: #aaa;
+      padding: 0;
+      transition: color 0.12s;
+    }
+
+    #clear-btn:hover {
+      color: #e24b4a;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Header -->
+    <div id="header">
+      <h1>My tasks</h1>
+      <p id="date-label"></p>
+    </div>
+
+    <!-- Input -->
+    <div id="input-row">
+      <input type="text" id="task-input" placeholder="Add a new task..." maxlength="120" />
+      <button id="add-btn">
+        <i class="ti ti-plus"></i> Add
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div id="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="done">Done</button>
+    </div>
+
+    <!-- Task List -->
+    <ul id="task-list"></ul>
+
+    <!-- Footer -->
+    <div id="footer">
+      <span id="count-label"></span>
+      <button id="clear-btn">Clear completed</button>
+    </div>
+
+  </div>
+
+  <script>
+    // ── App State ──
+    let tasks  = [];
+    let filter = 'all';
+    let nextId = 1;
+
+    // ── jQuery refs ──
+    const $list  = $('#task-list');
+    const $input = $('#task-input');
+    const $count = $('#count-label');
+
+    // ── Show today's date ──
+    $('#date-label').text(
+      new Date().toLocaleDateString('en-IN', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      })
+    );
+
+    // ── Render function ──
+    function render() {
+      $list.empty();
+
+      const visible = tasks.filter(t => {
+        if (filter === 'all')    return true;
+        if (filter === 'done')   return t.done;
+        if (filter === 'active') return !t.done;
+      });
+
+      if (visible.length === 0) {
+        $list.append('<div class="empty-state">No tasks here yet.</div>');
+      } else {
+        visible.forEach(function(t) {
+          const checkIcon = t.done
+            ? '<i class="ti ti-check" aria-hidden="true"></i>'
+            : '';
+
+          const $item = $(`
+            <li class="task-item ${t.done ? 'done' : ''}" data-id="${t.id}">
+              <div class="task-checkbox" role="checkbox"
+                   aria-checked="${t.done}" tabindex="0">
+                ${checkIcon}
+              </div>
+              <span class="task-label">${escapeHtml(t.text)}</span>
+              <button class="delete-btn" aria-label="Delete task">
+                <i class="ti ti-trash" aria-hidden="true"></i>
+              </button>
+            </li>
+          `);
+
+          $list.append($item);
+        });
+      }
+
+      // Update counter
+      const remaining = tasks.filter(t => !t.done).length;
+      $count.text(remaining + ' task' + (remaining !== 1 ? 's' : '') + ' remaining');
+    }
+
+    // ── Escape HTML to prevent XSS ──
+    function escapeHtml(text) {
+      return $('<span>').text(text).html();
+    }
+
+    // ── Add task ──
+    function addTask(text) {
+      if (!text.trim()) return;
+      tasks.push({ id: nextId++, text: text.trim(), done: false });
+      $input.val('');
+      render();
+    }
+
+    // ── Events ──
+
+    // Add button click
+    $('#add-btn').on('click', function() {
+      addTask($input.val());
+    });
+
+    // Enter key in input
+    $input.on('keydown', function(e) {
+      if (e.key === 'Enter') addTask($input.val());
+    });
+
+    // Toggle done (event delegation)
+    $list.on('click', '.task-checkbox', function() {
+      const id   = +$(this).closest('.task-item').data('id');
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        render();
+      }
+    });
+
+    // Delete task (event delegation)
+    $list.on('click', '.delete-btn', function() {
+      const id = +$(this).closest('.task-item').data('id');
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    });
+
+    // Filter buttons
+    $('.filter-btn').on('click', function() {
+      filter = $(this).data('filter');
+      $('.filter-btn').removeClass('active');
+      $(this).addClass('active');
+      render();
+    });
+
+    // Clear completed
+    $('#clear-btn').on('click', function() {
+      tasks = tasks.filter(t => !t.done);
+      render();
+    });
+
+    // ── Default tasks (demo) ──
+    addTask('Learn HTML & CSS basics');
+    addTask('Build a To-Do app with jQuery');
+    addTask('Push project to GitHub');
+  </script>
+
+</body>
+</html>
